@@ -22,6 +22,7 @@ in
     nerd-fonts.hack
     dotnet        # .NET SDK
     nodejs_latest # Node
+    go            # Go
     pnpm          # PNPM package manager
   ];
   fonts.fontconfig.enable = true;
@@ -35,6 +36,7 @@ in
     "$HOME/.local/bin"
     "$HOME/.local/share/pnpm/bin" # pnpm 11 puts global bins here
     "$HOME/.dotnet/tools"
+    "$HOME/go/bin" # go install puts tools here
   ];
 
   home.activation.aspireCli = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
