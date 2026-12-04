@@ -2,7 +2,9 @@
 
 let
   dotfiles = "${config.home.homeDirectory}/.dotfiles";
-  dotnet = pkgs.dotnetCorePackages.sdk_10_0;
+  # .NET 11 is the default SDK; .NET 10 stays so net10.0 projects still build and run.
+  dotnet = with pkgs.dotnetCorePackages; combinePackages [ sdk_11_0 sdk_10_0 ];
+  aspireCliVersion = "17.0.1";
 in
 
 {
@@ -39,10 +41,14 @@ in
     "$HOME/go/bin" # go install puts tools here
   ];
 
+  # Installs the pinned Aspire CLI, or moves an existing install to it.
   home.activation.aspireCli = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      if [ ! -x "$HOME/.dotnet/tools/aspire" ]; then
-        export DOTNET_ROOT="${dotnet}/share/dotnet"
-        run ${dotnet}/bin/dotnet tool install -g Aspire.Cli
+      export DOTNET_ROOT="${dotnet}/share/dotnet"
+      installed=$(${dotnet}/bin/dotnet tool list -g aspire.cli 2>/dev/null \
+        | ${pkgs.gawk}/bin/awk 'tolower($1) == "aspire.cli" { print $2 }')
+      if [ "$installed" != "${aspireCliVersion}" ]; then
+        run ${dotnet}/bin/dotnet tool update -g Aspire.Cli \
+          --version ${aspireCliVersion} --allow-downgrade
       fi
     '';
 
