@@ -81,6 +81,13 @@ in
     initContent = ''
       bindkey '^f' autosuggest-accept
     '';
+    # Exported by every zsh, outside home-manager's once-per-session guard
+    # (__HM_SESS_VARS_SOURCED): a long-lived parent such as a terminal
+    # multiplexer server hands new shells that flag plus an old DOTNET_ROOT
+    # store path, so the guarded value never refreshes after a dotnet update.
+    envExtra = ''
+      export DOTNET_ROOT="${dotnet}/share/dotnet"
+    '';
     shellAliases = {
       ".." = "cd ..";
       add = "git add .";
