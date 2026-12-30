@@ -26,6 +26,7 @@ in
     nodejs_latest # Node
     go            # Go
     pnpm          # PNPM package manager
+    (yarn.override { nodejs = nodejs_latest; }) # Yarn, on the same Node as the shell
   ];
   fonts.fontconfig.enable = true;
   home.sessionVariables = {
